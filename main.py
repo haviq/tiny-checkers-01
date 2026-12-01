@@ -75,26 +75,26 @@ def gm(bm,bk,wm,wk,sd):
   for t in qt[s]:
    if not occ>>t&1:mv.append(NM[s]+NM[t])
  return mv
-AD=[0,4,8,14,22,34,52,0]
-CB=[6*(2<=F[i]<=5)+10*(R[i]==0 and F[i]in(0,6))for i in range(32)]
-CW=[6*(2<=F[i]<=5)+10*(R[i]==7 and F[i]in(1,7))for i in range(32)]
-BB=[100+AD[R[i]]+CB[i]for i in range(32)]
-BB2=[300+CB[i]for i in range(32)]
-WW=[100+AD[7-R[i]]+CW[i]for i in range(32)]
-WW2=[300+CW[i]for i in range(32)]
+MB=[-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1]
+KB=[-6,0,3,-3,0,6,3,-3,0,6,9,3,6,12,9,3,3,9,12,6,3,9,6,0,-3,3,6,0,-3,3,0,-6]
+MW=[-x for x in reversed(MB)]
+KW=[-x for x in reversed(KB)]
 def ev(bm,bk,wm,wk):
- sc=0;nb=nw=0
+ mt=po=0
  for i in range(32):
-  if bm>>i&1:nb+=1;sc+=BB[i]
-  elif bk>>i&1:nb+=1;sc+=BB2[i]
-  elif wm>>i&1:nw+=1;sc-=WW[i]
-  elif wk>>i&1:nw+=1;sc-=WW2[i]
- sc+=(nb-nw)*(24-nb-nw)*2
- return sc
+  if bm>>i&1:mt+=100;po+=MB[i]
+  elif bk>>i&1:mt+=130;po+=KB[i]
+  elif wm>>i&1:mt-=100;po+=MW[i]
+  elif wk>>i&1:mt-=130;po+=KW[i]
+ return mt+po+mt*(24-bin(bm|bk|wm|wk).count("1"))//96
 NO=[0]
+TT={}
 def ab(bm,bk,wm,wk,sd,d,al,be):
+ k=(bm,bk,wm,wk,sd,d)
+ v=TT.get(k)
+ if v:return v
  NO[0]+=1
- if NO[0]>25000:raise SystemExit
+ if NO[0]>25000:raise OSError
  mv=gm(bm,bk,wm,wk,sd)
  if not mv:return-100000,None
  if d<=0:
@@ -107,14 +107,15 @@ def ab(bm,bk,wm,wk,sd,d,al,be):
    if s>al:
     al=s
     if al>=be:break
+ TT[k]=(bs,bmv)
  return bs,bmv
 def ch(bm,bk,wm,wk,sd):
  mv=gm(bm,bk,wm,wk,sd)
  if not mv:return None
  if len(mv)<2:return mv[0]
- mv=sorted(mv,key=lambda x:(-len(x),x));bs=mv[0]
+ mv.sort(key=lambda x:(-len(x),x));bs=mv[0]
+ NO[0]=0;TT.clear()
  o="w"if sd=="b"else"b"
- NO[0]=0
  try:
   for d in range(1,13):
    best=-100001;al=-100001
